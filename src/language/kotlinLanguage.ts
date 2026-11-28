@@ -8,7 +8,7 @@ export const kotlinLanguage: Language = {
         return stringLiteral(node)
       }
       case 'identifier': {
-        return node.text
+        return node.text.replace(/^`(.*)`$/, '$1')
       }
       default: {
         throw new Error(`Unsupported node type ${node.type}`)
@@ -37,12 +37,31 @@ export const kotlinLanguage: Language = {
         (value_arguments
           .
           (value_argument . [(string_literal) (multiline_string_literal)] @expression)
+          .
         )
       )
     )
   )
   name: (identifier) @name
   (#eq? @annotation-name "ParameterType")
+) @root
+`,
+    `
+(function_declaration
+  (modifiers
+    (annotation
+      (constructor_invocation
+        (user_type (identifier) @annotation-name)
+        (value_arguments
+          .
+          (value_argument . [(string_literal) (multiline_string_literal)] @expression)
+          (value_argument (identifier) @name-key [(string_literal) (multiline_string_literal)] @name)
+        )
+      )
+    )
+  )
+  (#eq? @annotation-name "ParameterType")
+  (#eq? @name-key "name")
 ) @root
 `,
     `
@@ -151,11 +170,11 @@ export function stringLiteral(node: TreeSitterSyntaxNode | null): string {
     return text
       .slice(1, -1)
       .replace('(?i)', '')
-      .replace(/\\(u[0-9a-fA-F]{4}|.)/g, (match, escape: string) => {
-        if (escape.length === 5) {
-          return String.fromCharCode(Number.parseInt(escape.slice(1), 16))
+      .replace(/\\(u[0-9a-fA-F]{4}|.)/g, (match, sequence: string) => {
+        if (sequence.length === 5) {
+          return String.fromCharCode(Number.parseInt(sequence.slice(1), 16))
         }
-        return escapes[escape] ?? match
+        return escapes[sequence] ?? match
       })
   }
   return text

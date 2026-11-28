@@ -78,6 +78,33 @@ describe('kotlinLanguage', () => {
       })
     }
 
+    function parameterTypeNamesIn(content: string): readonly (string | undefined)[] {
+      const source: Source<'kotlin'> = { languageName: 'kotlin', content, uri: 'file:///Test.kt' }
+      const result = expressionBuilder.build([source], [])
+      assert.deepStrictEqual(result.errors, [])
+      return result.parameterTypeLinks.map(({ parameterType }) => parameterType.name)
+    }
+
+    const parameterTypes: Record<string, [string, string[]]> = {
+      'the function name when only a value is given': [
+        'class A {\n@ParameterType("a+")\nfun foo(s: String) = s\n}',
+        ['foo'],
+      ],
+      'an explicit name after a positional value': [
+        'class A {\n@ParameterType("a|b", name = "ab")\nfun foo(s: String) = s\n}',
+        ['ab'],
+      ],
+      'a backticked function name without the backticks': [
+        'class A {\n@ParameterType("a+")\nfun `my type`(s: String) = s\n}',
+        ['my type'],
+      ],
+    }
+    for (const [description, [content, expected]] of Object.entries(parameterTypes)) {
+      it(`names a parameter type using ${description}`, () => {
+        assert.deepStrictEqual(parameterTypeNamesIn(content), expected)
+      })
+    }
+
     const ignored: Record<string, string> = {
       'an unrelated annotation': 'class A {\n@Deprecated("not a step")\nfun f() {}\n}',
       'an annotation that only starts with a step keyword':
