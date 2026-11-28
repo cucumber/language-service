@@ -1,5 +1,7 @@
 import assert from 'node:assert'
 
+import { RegularExpression } from '@cucumber/cucumber-expressions'
+
 import { ExpressionBuilder } from '../../src/language/ExpressionBuilder.js'
 import { stringLiteral } from '../../src/language/kotlinLanguage.js'
 import type { Source, TreeSitterSyntaxNode } from '../../src/language/types.js'
@@ -55,6 +57,13 @@ describe('kotlinLanguage', () => {
       return result.expressionLinks.map(({ expression }) => expression.source)
     }
 
+    function expressionKindsIn(content: string): readonly boolean[] {
+      const source: Source<'kotlin'> = { languageName: 'kotlin', content, uri: 'file:///Test.kt' }
+      const result = expressionBuilder.build([source], [])
+      assert.deepStrictEqual(result.errors, [])
+      return result.expressionLinks.map(({ expression }) => expression instanceof RegularExpression)
+    }
+
     const found: Record<string, [string, string[]]> = {
       'a ^-only anchor': ['class A {\n@Given("^starts with")\nfun f() {}\n}', ['^starts with']],
       'a $-only anchor': ['class A {\n@Given("ends with\\$")\nfun f() {}\n}', ['ends with$']],
@@ -71,6 +80,11 @@ describe('kotlinLanguage', () => {
         ['one', 'two'],
       ],
       'a top-level function': ['@Given("top level")\nfun f() {}', ['top level']],
+      'a raw string': ['class A {\n@Given("""raw \\{ \\\\ """)\nfun f() {}\n}', ['raw \\{ \\\\ ']],
+      'a value argument after another named argument': [
+        'class A {\n@Given(value = "named last", timeout = 5)\nfun f() {}\n}',
+        ['named last'],
+      ],
     }
     for (const [description, [content, expected]] of Object.entries(found)) {
       it(`finds step definitions with ${description}`, () => {
@@ -94,6 +108,10 @@ describe('kotlinLanguage', () => {
         'class A {\n@ParameterType("a|b", name = "ab")\nfun foo(s: String) = s\n}',
         ['ab'],
       ],
+      'a raw string value': [
+        'class A {\n@ParameterType("""[A-Z]\\w+""")\nfun shout(s: String) = s\n}',
+        ['shout'],
+      ],
       'a backticked function name without the backticks': [
         'class A {\n@ParameterType("a+")\nfun `my type`(s: String) = s\n}',
         ['my type'],
@@ -102,6 +120,17 @@ describe('kotlinLanguage', () => {
     for (const [description, [content, expected]] of Object.entries(parameterTypes)) {
       it(`names a parameter type using ${description}`, () => {
         assert.deepStrictEqual(parameterTypeNamesIn(content), expected)
+      })
+    }
+
+    const kinds: Record<string, [string, boolean]> = {
+      'a ^-only anchor is a regular expression': ['@Given("^starts with")\nfun f() {}', true],
+      'a $-only anchor is a regular expression': ['@Given("ends with\\$")\nfun f() {}', true],
+      'a ^ in the middle stays a cucumber expression': ['@Given("cost ^ 2")\nfun f() {}', false],
+    }
+    for (const [description, [content, expected]] of Object.entries(kinds)) {
+      it(`treats ${description}`, () => {
+        assert.deepStrictEqual(expressionKindsIn(content), [expected])
       })
     }
 

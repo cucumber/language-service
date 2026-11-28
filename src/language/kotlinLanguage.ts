@@ -139,8 +139,8 @@ export const kotlinLanguage: Language = {
     '': { type: 'Any', name: 'arg' },
   },
   defaultSnippetTemplate: `
-    @{{ keyword }}("{{ #escapeDollars }}{{ expression }}{{ /escapeDollars }}")
-    fun {{ #underscore }}{{ expression }}{{ /underscore }}({{ #parameters }}{{ #seenParameter }}, {{ /seenParameter }}{{ name }}: {{ type }}{{ /parameters }}) {
+    @{{ keyword }}("{{ #escapeKotlin }}{{{ expression }}}{{ /escapeKotlin }}")
+    fun {{ #underscore }}{{{ expression }}}{{ /underscore }}({{ #parameters }}{{ #seenParameter }}, {{ /seenParameter }}{{ name }}: {{ type }}{{ /parameters }}) {
         // {{ blurb }}
     }
 `,
