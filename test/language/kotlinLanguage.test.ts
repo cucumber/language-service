@@ -129,7 +129,7 @@ describe('kotlinLanguage', () => {
       'a ^ in the middle stays a cucumber expression': ['@Given("cost ^ 2")\nfun f() {}', false],
     }
     for (const [description, [content, expected]] of Object.entries(kinds)) {
-      it(`treats ${description}`, () => {
+      it(`expects ${description}`, () => {
         assert.deepStrictEqual(expressionKindsIn(content), [expected])
       })
     }
