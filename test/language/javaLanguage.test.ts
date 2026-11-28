@@ -36,9 +36,9 @@ describe('javaLanguage', () => {
     }
 
     const cases: Record<string, [string, boolean]> = {
-      'a ^-only anchor is a regular expression': [step('^starts with'), true],
-      'a $-only anchor is a regular expression': [step('ends with$'), true],
-      'a ^ in the middle stays a cucumber expression': [step('cost ^ 2'), false],
+      'a ^-only anchor to be a regular expression': [step('^starts with'), true],
+      'a $-only anchor to be a regular expression': [step('ends with$'), true],
+      'a ^ in the middle to stay a cucumber expression': [step('cost ^ 2'), false],
     }
     for (const [description, [content, expected]] of Object.entries(cases)) {
       it(`expects ${description}`, () => {

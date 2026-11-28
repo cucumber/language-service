@@ -124,9 +124,9 @@ describe('kotlinLanguage', () => {
     }
 
     const kinds: Record<string, [string, boolean]> = {
-      'a ^-only anchor is a regular expression': ['@Given("^starts with")\nfun f() {}', true],
-      'a $-only anchor is a regular expression': ['@Given("ends with\\$")\nfun f() {}', true],
-      'a ^ in the middle stays a cucumber expression': ['@Given("cost ^ 2")\nfun f() {}', false],
+      'a ^-only anchor to be a regular expression': ['@Given("^starts with")\nfun f() {}', true],
+      'a $-only anchor to be a regular expression': ['@Given("ends with\\$")\nfun f() {}', true],
+      'a ^ in the middle to stay a cucumber expression': ['@Given("cost ^ 2")\nfun f() {}', false],
     }
     for (const [description, [content, expected]] of Object.entries(kinds)) {
       it(`expects ${description}`, () => {
