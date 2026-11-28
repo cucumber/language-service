@@ -139,7 +139,7 @@ export const kotlinLanguage: Language = {
     '': { type: 'Any', name: 'arg' },
   },
   defaultSnippetTemplate: `
-    @{{ keyword }}("{{ #escapeKotlin }}{{{ expression }}}{{ /escapeKotlin }}")
+    @{{ keyword }}("{{ #escapeKotlinStringLiteral }}{{{ expression }}}{{ /escapeKotlinStringLiteral }}")
     fun {{ #underscore }}{{{ expression }}}{{ /underscore }}({{ #parameters }}{{ #seenParameter }}, {{ /seenParameter }}{{ name }}: {{ type }}{{ /parameters }}) {
         // {{ blurb }}
     }

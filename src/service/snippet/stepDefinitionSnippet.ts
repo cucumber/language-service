@@ -15,7 +15,7 @@ type TemplateContext = {
   underscore: MustacheFunction
   capitalize: MustacheFunction
   lowercase: MustacheFunction
-  escapeKotlin: MustacheFunction
+  escapeKotlinStringLiteral: MustacheFunction
 }
 
 type Parameter = {
@@ -52,7 +52,7 @@ const lowercase: MustacheFunction = () => (text, render) => {
 }
 
 // Backslashes first, so the escapes added for quotes and dollars are not doubled
-const escapeKotlin: MustacheFunction = () => (text, render) =>
+const escapeKotlinStringLiteral: MustacheFunction = () => (text, render) =>
   render(text).replaceAll('\\', '\\\\').replaceAll('"', '\\"').replaceAll('$', '\\$')
 
 const blurb = 'Write code here that turns the phrase above into concrete actions'
@@ -91,7 +91,7 @@ export function stepDefinitionSnippet(
     underscore,
     capitalize,
     lowercase,
-    escapeKotlin,
+    escapeKotlinStringLiteral,
   }
   return mustache.render(mustacheTemplate, context)
 }
