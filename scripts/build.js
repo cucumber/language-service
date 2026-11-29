@@ -76,7 +76,11 @@ if (!fs.existsSync(treeSitterCli)) {
     // Builds run sequentially because the CLI downloads wasi-sdk into a shared cache on first use,
     // and concurrent builds race on extracting it
     try {
-      execFileSync(treeSitterCli, ['build', '--wasm', grammarDir], { stdio: 'inherit' })
+      execFileSync(treeSitterCli, ['build', '--wasm', grammarDir], {
+        stdio: 'inherit',
+        // npm bin shims are .cmd files on Windows, which can only be spawned via a shell
+        shell: process.platform === 'win32',
+      })
     } catch (err) {
       console.error(`Failed to build wasm for ${module}: ${err.message}`)
       process.exit(1)
