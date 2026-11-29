@@ -30,7 +30,6 @@ jobs:
         with:
           persist-credentials: false
       - uses: mymindstorm/setup-emsdk@4528d102f7230f0e7b276855c01ea1159be0e984 # v16
-        if: ${{ matrix.os != 'windows-latest' }}
         with:
           # See https://github.com/tree-sitter/tree-sitter/blob/v0.24.6/cli/loader/emscripten-version
           # (choose the Git tag that corresponds to the version of web-tree-sitter specified in package.json)
@@ -43,9 +42,6 @@ jobs:
           cache: "npm"
           cache-dependency-path: package-lock.json
       - run: npm ci
-        if: ${{ matrix.os != 'windows-latest' }}
-      - run: npm ci --ignore-scripts
-        if: ${{ matrix.os == 'windows-latest' }}
       - run: npm test
 
   lint:
