@@ -123,7 +123,7 @@ async function loadSources(
   languageName: LanguageName
 ): Promise<Source<LanguageName>[]> {
   return Promise.all(
-    glob.sync(`${dir}/**/*`).map((path) => {
+    glob.sync(`${dir}/**/*`, { windowsPathsNoEscape: true }).map((path) => {
       return readFile(path, 'utf-8').then((content) => ({
         languageName,
         content,
