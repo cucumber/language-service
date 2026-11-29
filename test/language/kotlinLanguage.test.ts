@@ -108,6 +108,22 @@ describe('kotlinLanguage', () => {
         'class A {\n@ParameterType("a|b", name = "ab")\nfun foo(s: String) = s\n}',
         ['ab'],
       ],
+      'the function name when a positional value is followed by other flags': [
+        'class A {\n@ParameterType("a+", useForSnippets = true)\nfun foo(s: String) = s\n}',
+        ['foo'],
+      ],
+      'an explicit name between a positional value and other flags': [
+        'class A {\n@ParameterType("a+", useForSnippets = true, name = "ab")\nfun foo(s: String) = s\n}',
+        ['ab'],
+      ],
+      'an explicit name with a value and a flag, in any order': [
+        'class A {\n@ParameterType(value = "a+", useForSnippets = true, name = "ab")\nfun foo(s: String) = s\n}',
+        ['ab'],
+      ],
+      'a trailing comment after the only argument': [
+        'class A {\n@ParameterType("a+" // c\n)\nfun foo(s: String) = s\n}',
+        ['foo'],
+      ],
       'a raw string value': [
         'class A {\n@ParameterType("""[A-Z]\\w+""")\nfun shout(s: String) = s\n}',
         ['shout'],

@@ -37,13 +37,13 @@ export const kotlinLanguage: Language = {
         (value_arguments
           .
           (value_argument . [(string_literal) (multiline_string_literal)] @expression)
-          .
-        )
+        ) @arguments
       )
     )
   )
   name: (identifier) @name
   (#eq? @annotation-name "ParameterType")
+  (#not-match? @arguments "[(,]\\\\s*name\\\\s*=")
 ) @root
 `,
     `
