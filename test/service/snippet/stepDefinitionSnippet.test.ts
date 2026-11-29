@@ -41,4 +41,51 @@ describe('stepDefinitionSnippet', () => {
       console.log(snippet)
     })
   }
+
+  describe('Kotlin snippets', () => {
+    const inputs = [
+      'I have $money',
+      'I have 5" nails',
+      "it's here",
+      'call (me) {maybe} a/b',
+      'tab\there',
+    ]
+    for (const input of inputs) {
+      it(`round-trips ${JSON.stringify(input)}`, () => {
+        const registry = new ParameterTypeRegistry()
+        const generator = new CucumberExpressionGenerator(() => registry.parameterTypes)
+        const generated = generator.generateExpressions(input)
+        const language = getLanguage('kotlin')
+        const snippet = stepDefinitionSnippet(
+          'Given ',
+          generated,
+          language.defaultSnippetTemplate,
+          language.snippetParameters
+        )
+        const result = new ExpressionBuilder(parserAdapter).build(
+          [{ uri: 'file:///tmp/test.kt', languageName: 'kotlin', content: snippet }],
+          []
+        )
+        assert.strictEqual(result.expressionLinks.length, 1, snippet)
+        assert.strictEqual(
+          result.expressionLinks[0].expression.source,
+          generated[0].source,
+          snippet
+        )
+      })
+    }
+
+    it('escapes dollar signs so they are not string templates', () => {
+      const registry = new ParameterTypeRegistry()
+      const generator = new CucumberExpressionGenerator(() => registry.parameterTypes)
+      const language = getLanguage('kotlin')
+      const snippet = stepDefinitionSnippet(
+        'Given ',
+        generator.generateExpressions('I have $money'),
+        language.defaultSnippetTemplate,
+        language.snippetParameters
+      )
+      assert.match(snippet, /@Given\("I have \\\$money"\)/)
+    })
+  })
 })
