@@ -39,6 +39,24 @@ export const kotlinLanguage: Language = {
       (constructor_invocation
         (user_type (identifier) @annotation-name)
         (value_arguments
+          (value_argument (identifier) @value-key [(string_literal) (multiline_string_literal)] @expression)
+        ) @arguments
+      )
+    )
+  )
+  name: (identifier) @name
+  (#eq? @annotation-name "ParameterType")
+  (#eq? @value-key "value")
+  (#not-match? @arguments "[(,]\\\\s*name\\\\s*=")
+) @root
+`,
+    `
+(function_declaration
+  (modifiers
+    (annotation
+      (constructor_invocation
+        (user_type (identifier) @annotation-name)
+        (value_arguments
           .
           (value_argument . [(string_literal) (multiline_string_literal)] @expression)
         ) @arguments

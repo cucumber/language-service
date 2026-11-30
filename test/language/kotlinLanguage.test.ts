@@ -116,6 +116,18 @@ describe('kotlinLanguage', () => {
         'class A {\n@ParameterType("a+", useForSnippets = true, name = "ab")\nfun foo(s: String) = s\n}',
         ['ab'],
       ],
+      'the function name when only a named value is given': [
+        'class A {\n@ParameterType(value = "a|b")\nfun foo(s: String) = s\n}',
+        ['foo'],
+      ],
+      'the function name when a named value is followed by other flags': [
+        'class A {\n@ParameterType(value = "a+", useForSnippets = true)\nfun foo(s: String) = s\n}',
+        ['foo'],
+      ],
+      'the function name when other flags come before a named value': [
+        'class A {\n@ParameterType(useForSnippets = true, value = "a+")\nfun foo(s: String) = s\n}',
+        ['foo'],
+      ],
       'an explicit name with a value and a flag, in any order': [
         'class A {\n@ParameterType(value = "a+", useForSnippets = true, name = "ab")\nfun foo(s: String) = s\n}',
         ['ab'],

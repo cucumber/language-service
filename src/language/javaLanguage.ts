@@ -28,6 +28,25 @@ export const javaLanguage: Language = {
 
   defineParameterTypeQueries: [
     `
+(method_declaration
+  (modifiers
+    (annotation
+      name: (identifier) @annotation-name
+      arguments: (annotation_argument_list
+        (element_value_pair
+          key: (identifier) @value-key
+          value: (string_literal) @expression
+        )
+      ) @arguments
+    )
+  )
+  name: (identifier) @name
+  (#eq? @annotation-name "ParameterType")
+  (#eq? @value-key "value")
+  (#not-match? @arguments "[(,]\\\\s*name\\\\s*=")
+) @root
+    `,
+    `
 (method_declaration 
   (modifiers 
     (annotation 
