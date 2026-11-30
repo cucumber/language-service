@@ -19,8 +19,12 @@ export const kotlinLanguage: Language = {
     return stringLiteral(node)
   },
   toStepDefinitionExpression(node) {
-    if (node.type === 'string_literal' || node.type === 'multiline_string_literal') {
-      const text = stringLiteral(node)
+    if (
+      node.type === 'string_literal' ||
+      node.type === 'multiline_string_literal' ||
+      node.type === 'binary_expression'
+    ) {
+      const text = expressionText(node)
       const hasRegExpAnchors = text[0] === '^' || text[text.length - 1] === '$'
       return hasRegExpAnchors ? new RegExp(text) : text
     }
@@ -100,7 +104,7 @@ export const kotlinLanguage: Language = {
         (user_type (identifier) @annotation-name)
         (value_arguments
           .
-          (value_argument . [(string_literal) (multiline_string_literal)] @expression)
+          (value_argument . [(string_literal) (multiline_string_literal) (binary_expression)] @expression)
         )
       )
     )
@@ -115,7 +119,7 @@ export const kotlinLanguage: Language = {
       (constructor_invocation
         (user_type (identifier) @annotation-name)
         (value_arguments
-          (value_argument (identifier) @value-key [(string_literal) (multiline_string_literal)] @expression)
+          (value_argument (identifier) @value-key [(string_literal) (multiline_string_literal) (binary_expression)] @expression)
         )
       )
     )
@@ -155,6 +159,16 @@ const escapes: Record<string, string> = {
   '"': '"',
   '\\': '\\',
   $: '$',
+}
+
+function expressionText(node: TreeSitterSyntaxNode): string {
+  if (node.type === 'binary_expression') {
+    return node.children.map(expressionText).join('')
+  }
+  if (node.type === 'string_literal' || node.type === 'multiline_string_literal') {
+    return stringLiteral(node)
+  }
+  return ''
 }
 
 export function stringLiteral(node: TreeSitterSyntaxNode | null): string {

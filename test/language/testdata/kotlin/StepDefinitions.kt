@@ -24,7 +24,9 @@ class StepDefinitions {
     @But("an {undefined-parameter}")
     fun anUndefinedParameter(x: Date) = Unit
 
-    @And("the bee\'s knees")
+    @And(
+        "the " + "bee\'s "
+        + "knees")
     fun theBeesKnees() {
     }
 }
